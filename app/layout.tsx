@@ -1,14 +1,41 @@
 import type { Metadata } from 'next'
 import './globals.css'
 import { Toaster } from 'sonner'
-import { BRAND_NAME, BRAND_NAME_KR, SITE_URL } from '@/constants/app'
+import {
+  BRAND_NAME,
+  SITE_DESCRIPTION,
+  SITE_KEYWORDS,
+  SITE_TITLE,
+  SITE_URL,
+} from '@/constants/app'
+import { SiteFooter } from '@/components/layout/SiteFooter'
+import { SiteHeader } from '@/components/layout/SiteHeader'
 import { QueryProvider } from '@/providers/QueryProvider'
 
 export const metadata: Metadata = {
-  title: { template: `%s | ${BRAND_NAME}`, default: `${BRAND_NAME}(${BRAND_NAME_KR}) — 배틀그라운드 지코인 충전` },
-  description:
-    '지코인(GCOIN)에서 배틀그라운드(PUBG) G-COIN을 빠르고 저렴하게 충전하세요. 안전한 결제와 신속한 지급을 제공합니다.',
+  title: { template: `%s | ${BRAND_NAME}`, default: SITE_TITLE },
+  description: SITE_DESCRIPTION,
+  keywords: SITE_KEYWORDS,
   metadataBase: new URL(SITE_URL),
+  openGraph: {
+    siteName: BRAND_NAME,
+    type: 'website',
+    locale: 'ko_KR',
+    url: SITE_URL,
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+  },
+  twitter: {
+    card: 'summary',
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+  },
+  verification: {
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ?? '',
+    other: {
+      'naver-site-verification': [process.env.NEXT_PUBLIC_NAVER_SITE_VERIFICATION ?? ''],
+    },
+  },
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -16,7 +43,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="ko">
       <body>
         <QueryProvider>
-          {children}
+          <div className="flex min-h-screen flex-col">
+            <SiteHeader />
+            <div className="flex-1">{children}</div>
+            <SiteFooter />
+          </div>
           <Toaster
             position="bottom-right"
             toastOptions={{
