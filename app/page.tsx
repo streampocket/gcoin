@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import {
   BRAND_NAME,
   BRAND_NAME_KR,
@@ -10,15 +11,43 @@ import {
 import { ProductCard } from '@/components/product/ProductCard'
 import { fetchGcoinProducts } from '@/lib/serverApi'
 import { serializeJsonLd } from '@/lib/seo'
+import { cn } from '@/lib/utils'
+import type { GcoinProductCategory } from '@/types/product'
 
+// 필터 뷰(?category=...)는 canonical을 항상 루트로 유지해 중복 색인을 방지한다
 export const metadata: Metadata = {
   title: SITE_TITLE,
   description: SITE_DESCRIPTION,
   alternates: { canonical: SITE_URL },
 }
 
-export default async function HomePage() {
-  const products = await fetchGcoinProducts()
+type CategoryTab = {
+  value: 'all' | GcoinProductCategory
+  label: string
+  href: string
+}
+
+const CATEGORY_TABS: CategoryTab[] = [
+  { value: 'all', label: '전체', href: '/' },
+  { value: 'gcoin', label: '지코인', href: '/?category=gcoin' },
+  { value: 'item', label: '아이템', href: '/?category=item' },
+]
+
+function parseCategory(raw: string | undefined): 'all' | GcoinProductCategory {
+  return raw === 'gcoin' || raw === 'item' ? raw : 'all'
+}
+
+type PageProps = {
+  searchParams: { category?: string }
+}
+
+export default async function HomePage({ searchParams }: PageProps) {
+  const activeCategory = parseCategory(searchParams.category)
+  const allProducts = await fetchGcoinProducts()
+  const products =
+    activeCategory === 'all'
+      ? allProducts
+      : allProducts.filter((product) => product.category === activeCategory)
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -62,10 +91,29 @@ export default async function HomePage() {
 
       {/* 상품 그리드 */}
       <section className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
-        <h2 className="text-heading-lg">전체 상품</h2>
+        <div className="flex items-center gap-2">
+          {CATEGORY_TABS.map((tab) => (
+            <Link
+              key={tab.value}
+              href={tab.href}
+              className={cn(
+                'rounded-full px-4 py-2 text-body-md font-medium transition-colors',
+                activeCategory === tab.value
+                  ? 'bg-brand text-text-on-brand'
+                  : 'bg-surface-raised text-text-secondary hover:bg-border hover:text-text-primary',
+              )}
+            >
+              {tab.label}
+            </Link>
+          ))}
+        </div>
         {products.length === 0 ? (
           <div className="py-24 text-center">
-            <p className="text-body-lg text-text-secondary">상품을 준비 중입니다.</p>
+            <p className="text-body-lg text-text-secondary">
+              {activeCategory === 'all'
+                ? '상품을 준비 중입니다.'
+                : '해당 카테고리 상품을 준비 중입니다.'}
+            </p>
             <p className="mt-2 text-body-md text-text-muted">
               궁금한 점은{' '}
               <a

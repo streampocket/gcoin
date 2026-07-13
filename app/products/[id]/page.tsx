@@ -20,8 +20,15 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const product = await fetchGcoinProduct(params.id)
   if (!product) return { title: '상품을 찾을 수 없습니다' }
 
-  const title = `${product.name} — 배그 지코인 ${formatPrice(product.gcoinAmount)} G-COIN`
-  const description = `배그 지코인(PUBG G-COIN) ${formatPrice(product.gcoinAmount)} G를 ${formatPrice(product.salePrice)}원에 충전하세요. ${BRAND_NAME}에서 빠르고 안전하게 지급해 드립니다.`
+  const gcoinAmount = product.category === 'gcoin' ? product.gcoinAmount : null
+  const title =
+    gcoinAmount !== null
+      ? `${product.name} — 배그 지코인 ${formatPrice(gcoinAmount)} G-COIN`
+      : `${product.name} — 배틀그라운드(PUBG) 아이템`
+  const description =
+    gcoinAmount !== null
+      ? `배그 지코인(PUBG G-COIN) ${formatPrice(gcoinAmount)} G를 ${formatPrice(product.salePrice)}원에 충전하세요. ${BRAND_NAME}에서 빠르고 안전하게 지급해 드립니다.`
+      : `배틀그라운드(PUBG) ${product.name}을(를) ${formatPrice(product.salePrice)}원에 만나보세요. ${BRAND_NAME}에서 빠르고 안전하게 지급해 드립니다.`
   const images = product.imageUrl ? [absoluteImageUrl(product.imageUrl)] : undefined
 
   return {
@@ -60,8 +67,11 @@ export default async function ProductDetailPage({ params }: PageProps) {
     '@type': 'Product',
     name: product.name,
     ...(product.imageUrl ? { image: [absoluteImageUrl(product.imageUrl)] } : {}),
-    description: `배그 지코인(PUBG G-COIN) ${formatPrice(product.gcoinAmount)} G 충전 상품`,
-    brand: { '@type': 'Brand', name: 'PUBG G-COIN' },
+    description:
+      product.gcoinAmount !== null
+        ? `배그 지코인(PUBG G-COIN) ${formatPrice(product.gcoinAmount)} G 충전 상품`
+        : `배틀그라운드(PUBG) ${product.name} 아이템 상품`,
+    brand: { '@type': 'Brand', name: 'PUBG' },
     offers: {
       '@type': 'Offer',
       url: `${SITE_URL}/products/${product.id}`,
@@ -118,9 +128,11 @@ export default async function ProductDetailPage({ params }: PageProps) {
         {/* 정보 */}
         <div className="flex flex-col">
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{product.name}</h1>
-          <p className="mt-1 text-body-lg text-text-secondary">
-            {formatPrice(product.gcoinAmount)} G-COIN
-          </p>
+          {product.gcoinAmount !== null && (
+            <p className="mt-1 text-body-lg text-text-secondary">
+              {formatPrice(product.gcoinAmount)} G-COIN
+            </p>
+          )}
 
           <div className="mt-4 border-t border-border pt-4">
             {hasDiscount && product.listPrice !== null && (
