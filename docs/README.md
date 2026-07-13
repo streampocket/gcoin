@@ -48,9 +48,11 @@ docs/
 | 번호 | 문서 | 내용 |
 |---|---|---|
 | 001 | [001-초기-스택-아키텍처.md](decisions/001-초기-스택-아키텍처.md) | 초기 기술스택·도메인·백엔드 공유 구조 결정과 트레이드오프 |
+| 002 | [002-SSR-ISR-렌더링.md](decisions/002-SSR-ISR-렌더링.md) | 공개 페이지를 React Query 대신 서버 컴포넌트 fetch(ISR)로 렌더링하는 결정 |
 
 ### 기능 문서 (features/)
 
 | 문서 | 내용 |
 |---|---|
 | [상품-관리.md](features/상품-관리.md) | 배그상품(지코인) CRUD — DB 스키마, 관리자 API + 공개 조회 API, 관리자 페이지(배그상품 관리) |
+| [상품-조회-사이트.md](features/상품-조회-사이트.md) | 공개 상품 목록 랜딩 + 상세 페이지 — 서버 컴포넌트 ISR, SEO(metadata·JSON-LD·sitemap) |
