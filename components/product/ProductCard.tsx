@@ -58,9 +58,11 @@ export function ProductCard({ product }: ProductCardProps) {
       {/* 정보 영역 */}
       <div className="flex flex-1 flex-col gap-1 p-3 sm:p-4">
         <h3 className="text-body-md font-medium text-text-primary">{product.name}</h3>
-        <p className="text-caption-md text-text-secondary">
-          {formatPrice(product.gcoinAmount)} G-COIN
-        </p>
+        {product.gcoinAmount !== null && (
+          <p className="text-caption-md text-text-secondary">
+            {formatPrice(product.gcoinAmount)} G-COIN
+          </p>
+        )}
 
         <div className="mt-1">
           {hasDiscount && product.listPrice !== null && (
