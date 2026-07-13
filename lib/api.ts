@@ -1,24 +1,30 @@
 'use client'
 
 import { API_BASE_URL } from '@/constants/app'
+import { clearAuthSession, getAccessToken } from '@/lib/auth'
 
 type RequestOptions = Omit<RequestInit, 'body'> & {
   body?: unknown
 }
 
-// 유저 인증 도입 시 Authorization 헤더/401 처리를 이 래퍼에 추가한다 (fe/lib/api.ts 참고)
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { body, headers, ...rest } = options
+  const accessToken = getAccessToken()
 
   const res = await fetch(`${API_BASE_URL}${path}`, {
     ...rest,
     headers: {
       'Content-Type': 'application/json',
+      ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
       ...headers,
     },
     body: body !== undefined ? JSON.stringify(body) : undefined,
-    credentials: 'include',
   })
+
+  // 토큰 만료/무효 — 세션만 정리 (재인증은 화면에서 휴대폰 인증 모달로 유도)
+  if (res.status === 401 && accessToken) {
+    clearAuthSession()
+  }
 
   if (!res.ok) {
     const error = await res.json().catch(() => ({ message: res.statusText }))
