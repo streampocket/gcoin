@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { KAKAO_CHAT_URL } from '@/constants/app'
+import { HeaderActions } from '@/components/layout/HeaderActions'
 
 export function SiteHeader() {
   return (
@@ -8,14 +8,7 @@ export function SiteHeader() {
         <Link href="/" className="text-heading-lg tracking-tight" aria-label="PUBG CODE 홈">
           <span className="text-brand">PUBG</span> CODE
         </Link>
-        <a
-          href={KAKAO_CHAT_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="rounded-md bg-surface-raised px-3 py-1.5 text-caption-md font-medium text-text-primary transition-colors hover:bg-border sm:px-4 sm:py-2"
-        >
-          💬 카톡 문의
-        </a>
+        <HeaderActions />
       </nav>
     </header>
   )

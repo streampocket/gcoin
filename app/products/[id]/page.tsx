@@ -2,8 +2,9 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { BRAND_NAME, KAKAO_CHAT_URL, SITE_URL } from '@/constants/app'
+import { BRAND_NAME, SITE_URL } from '@/constants/app'
 import { MarkdownRenderer } from '@/components/MarkdownRenderer'
+import { PurchaseSection } from './_components/PurchaseSection'
 import { fetchGcoinProduct } from '@/lib/serverApi'
 import { absoluteImageUrl, serializeJsonLd } from '@/lib/seo'
 import { cn } from '@/lib/utils'
@@ -154,26 +155,12 @@ export default async function ProductDetailPage({ params }: PageProps) {
             )}
           </div>
 
-          <div className="mt-6 flex flex-col gap-2">
-            <button
-              type="button"
-              disabled
-              className="w-full cursor-not-allowed rounded-lg bg-brand-strong/40 px-6 py-3.5 text-heading-md text-text-on-brand/70"
-            >
-              {soldOut ? '품절된 상품입니다' : '구매하기 (준비 중)'}
-            </button>
-            <a
-              href={KAKAO_CHAT_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full rounded-lg border border-border bg-surface px-6 py-3.5 text-center text-heading-md text-text-primary transition-colors hover:border-brand-muted"
-            >
-              💬 카카오톡 문의
-            </a>
-            <p className="text-center text-caption-sm text-text-muted">
-              온라인 결제 오픈 전까지 카카오톡으로 구매 문의를 받고 있습니다.
-            </p>
-          </div>
+          <PurchaseSection
+            productId={product.id}
+            productName={product.name}
+            salePrice={product.salePrice}
+            soldOut={soldOut}
+          />
         </div>
       </section>
 
