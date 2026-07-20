@@ -11,6 +11,7 @@ import {
 import { SiteFooter } from '@/components/layout/SiteFooter'
 import { SiteHeader } from '@/components/layout/SiteHeader'
 import { QueryProvider } from '@/providers/QueryProvider'
+import { VisitTracker } from '@/components/analytics/VisitTracker'
 
 export const metadata: Metadata = {
   title: { template: `%s | ${BRAND_NAME}`, default: SITE_TITLE },
@@ -43,6 +44,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="ko">
       <body>
         <QueryProvider>
+          <VisitTracker />
           <div className="flex min-h-screen flex-col">
             <SiteHeader />
             <div className="flex-1">{children}</div>
