@@ -1,0 +1,44 @@
+'use client'
+
+import { useEffect } from 'react'
+import { api } from '@/lib/api'
+
+const VISITOR_ID_KEY = 'gcoin_visitor_id'
+const LAST_VISIT_KEY = 'gcoin_last_visit_date'
+
+// KST 오늘 'YYYY-MM-DD' — en-CA 로케일은 ISO 형식으로 포맷된다
+function kstToday(): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(new Date())
+}
+
+// 일별 고유 방문 기록 — 하루 1회만 POST (localStorage 플래그), 실패해도 사이트 동작에 영향 없음.
+// 서버가 (site, visitorId, 날짜) 기준으로 멱등 처리하므로 실패 시 다음 로드에서 재시도해도 안전.
+export function VisitTracker() {
+  useEffect(() => {
+    try {
+      let visitorId = window.localStorage.getItem(VISITOR_ID_KEY)
+      if (!visitorId) {
+        visitorId = crypto.randomUUID()
+        window.localStorage.setItem(VISITOR_ID_KEY, visitorId)
+      }
+
+      const today = kstToday()
+      if (window.localStorage.getItem(LAST_VISIT_KEY) === today) return
+
+      const utmSource = new URLSearchParams(window.location.search).get('utm_source')
+      api
+        .post('/gcoin/visits', {
+          visitorId,
+          referrer: document.referrer ? document.referrer.slice(0, 500) : null,
+          utmSource,
+          landingPath: `${window.location.pathname}${window.location.search}`.slice(0, 500),
+        })
+        .then(() => window.localStorage.setItem(LAST_VISIT_KEY, today))
+        .catch(() => {})
+    } catch {
+      // localStorage 접근 불가(시크릿 모드 일부 브라우저 등) — 집계만 포기
+    }
+  }, [])
+
+  return null
+}
